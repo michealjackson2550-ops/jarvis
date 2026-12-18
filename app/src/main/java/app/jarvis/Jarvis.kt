@@ -39,7 +39,7 @@ object Live {
 }
 
 /** His conversation and his hands: the same whether he was typed to or spoken to. */
-class Jarvis(context: Context) {
+class Jarvis(private val context: Context) {
     private val ctx = context.applicationContext
     private val cfg = Config(ctx)
     private val store = Store(ctx)
@@ -94,6 +94,7 @@ class Jarvis(context: Context) {
         // The answer belongs where the question was asked, even if another session is open by then.
         val session = store.activeChat().id
         if (shown) say(ChatLine("me", null, message), session)
+        PhoneCtrl.run(context, message)?.let { val l = ChatLine("jarvis", "positive", it); say(l, session); onReply(it, emptyList()); return }
         val about = context()
         thread {
             val r = runCatching { bridge.syncJournal(store); bridge.chat(message, about, session) }.getOrNull()
@@ -110,6 +111,7 @@ class Jarvis(context: Context) {
 
     /** Without Claude only the fixed sentences work. Returns what he said about it. */
     fun offline(spoken: String): Pair<String, Action?> {
+        PhoneCtrl.run(context, spoken)?.let { val l = ChatLine("jarvis", "positive", it); say(l); return it to null }
         val a = parseHabit(spoken, store.habits().map { it.name }, store.todayDate) ?: parseCommand(spoken, now = LocalDateTime.now())
         val failure = a?.let(::perform)
         if (a == null) store.queueSaid(PendingSaid(LocalDateTime.now().withNano(0).toString(), spoken.trim()))

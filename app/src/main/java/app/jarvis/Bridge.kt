@@ -57,6 +57,17 @@ class Bridge(private val base: String) {
 
     /** [session] picks the conversation on the PC, so he remembers what was said in it and only in it. */
     fun chat(message: String, context: String, session: String): Reply {
+        if (base.startsWith("gemini:")) {
+            val k = base.removePrefix("gemini:").trim()
+            val c = URL("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + k).openConnection() as HttpURLConnection
+            c.requestMethod = "POST"; c.doOutput = true; c.connectTimeout = 15000; c.readTimeout = 30000
+            c.setRequestProperty("Content-Type", "application/json")
+            val pr = "You are Jarvis, a sharp helpful phone assistant. Reply briefly for voice.\nContext: " + context.take(800) + "\nUser: " + message
+            val body = JSONObject().put("contents", org.json.JSONArray().put(JSONObject().put("parts", org.json.JSONArray().put(JSONObject().put("text", pr)))))
+            c.outputStream.use { it.write(body.toString().toByteArray()) }
+            val txt = JSONObject(c.inputStream.bufferedReader().readText()).getJSONArray("candidates").getJSONObject(0).getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text").trim()
+            return Reply("normal", txt, emptyList())
+        }
         val body = JSONObject().put("message", message).put("context", context).put("session", session)
         val o = JSONObject(post("/chat", body.toString(), 120_000))
         return Reply(o.getString("tone"), o.getString("text"), actions(o.optJSONArray("actions")))
