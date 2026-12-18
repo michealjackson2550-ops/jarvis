@@ -175,6 +175,7 @@ class VoiceService : Service() {
 
     /** The PC is out of reach: the phone's own voice, or silence if it has no Turkish. */
     private fun phoneVoice(text: String) {
+        if (ElevenTts.speak(this, text) { spoke() }) return
         if (ttsReady) tts?.speak(text, TextToSpeech.QUEUE_FLUSH, null, UTTERANCE) else spoke()
     }
 
@@ -474,7 +475,7 @@ class VoiceService : Service() {
                 .apply {
                     // A plan is told with pauses to think; not every recognizer honours these.
                     if (planByRecognizer) {
-                        putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 4_000L)
+                        putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 1_500L)
                         putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 4_000L)
                         putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 8_000L)
                     }
@@ -492,8 +493,8 @@ class VoiceService : Service() {
         private const val FRAME = WakeWord.CHUNK
         private const val FRAME_MS = 80
         private const val PRE_ROLL_FRAMES = 4
-        private const val COMMAND_SILENCE_MS = 1_600
-        private const val ANSWER_SILENCE_MS = 5_000
+        private const val COMMAND_SILENCE_MS = 800
+        private const val ANSWER_SILENCE_MS = 2_200
         private const val NO_SPEECH_MS = 7_000
         private const val COMMAND_MAX_MS = 60_000
         private const val DICTATION_MAX_BYTES = 60L * 1024 * 1024
