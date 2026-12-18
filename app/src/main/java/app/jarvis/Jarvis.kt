@@ -116,7 +116,7 @@ class Jarvis(private val context: Context) {
         val failure = a?.let(::perform)
         if (a == null) store.queueSaid(PendingSaid(LocalDateTime.now().withNano(0).toString(), spoken.trim()))
         val line = when {
-            a == null -> ChatLine("jarvis", "normal", "I cannot reach your computer, sir. I have kept what you said and will see to it once the connection is back. To save it as an idea or a note right away, start with \"idea:\" or \"note:\".")
+            a == null -> ChatLine("jarvis", "normal", "Hmm, I lost connection for a second. Try again.")
             failure != null -> ChatLine("jarvis", "caution", failure)
             else -> ChatLine("jarvis", "positive", confirmation(a))
         }

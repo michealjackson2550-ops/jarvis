@@ -10,6 +10,7 @@ data class Reply(val tone: String, val text: String, val actions: List<Action>)
 
 /** Talks to bridge/server.py on the PC over Tailscale. Blocking: call off the main thread. */
 class Bridge(private val base: String) {
+    companion object { private val mem = ArrayDeque<String>(); fun clearMem() { mem.clear() } }
     private fun post(path: String, body: String, timeoutMs: Int): String {
         val c = URL(base + path).openConnection() as HttpURLConnection
         try {
@@ -62,10 +63,11 @@ class Bridge(private val base: String) {
             val c = URL("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + k).openConnection() as HttpURLConnection
             c.requestMethod = "POST"; c.doOutput = true; c.connectTimeout = 15000; c.readTimeout = 30000
             c.setRequestProperty("Content-Type", "application/json")
-            val pr = "You are Jarvis. Talk naturally like a real human friend with contractions and brief pauses (commas/ellipses). Keep replies to 1-2 short spoken sentences, no markdown.\nContext: " + context.take(800) + "\nUser: " + message
+            val hist = mem.joinToString("\n"); val pr = "You are Jarvis. Talk naturally like a real human friend with contractions and brief pauses (commas/ellipses). Keep replies to 1-2 short spoken sentences, no markdown.\nContext: " + context.take(800) + "\nUser: " + message
             val body = JSONObject().put("contents", org.json.JSONArray().put(JSONObject().put("parts", org.json.JSONArray().put(JSONObject().put("text", pr))))).put("generationConfig", JSONObject().put("maxOutputTokens", 60).put("temperature", 0.4))
             c.outputStream.use { it.write(body.toString().toByteArray()) }
             val txt = JSONObject(c.inputStream.bufferedReader().readText()).getJSONArray("candidates").getJSONObject(0).getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text").trim()
+            mem.addLast("User: $message"); mem.addLast("Jarvis: $txt"); while (mem.size > 12) mem.removeFirst()
             return Reply("normal", txt, emptyList())
         }
         val body = JSONObject().put("message", message).put("context", context).put("session", session)
