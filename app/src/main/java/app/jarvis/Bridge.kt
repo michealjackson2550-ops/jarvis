@@ -28,7 +28,7 @@ class Bridge(private val base: String) {
     }
 
     /** True when the bridge answers quickly; Claude itself may still fail on a chat. */
-    fun isUp(): Boolean = runCatching {
+    fun isUp(): Boolean = if (base.startsWith("gemini:")) true else runCatching {
         val c = URL("$base/health").openConnection() as HttpURLConnection
         try {
             c.connectTimeout = 2_000
@@ -62,7 +62,7 @@ class Bridge(private val base: String) {
             val c = URL("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + k).openConnection() as HttpURLConnection
             c.requestMethod = "POST"; c.doOutput = true; c.connectTimeout = 15000; c.readTimeout = 30000
             c.setRequestProperty("Content-Type", "application/json")
-            val pr = "You are Jarvis, a sharp helpful phone assistant. Reply briefly for voice.\nContext: " + context.take(800) + "\nUser: " + message
+            val pr = "You are Jarvis, a sharp phone assistant. Reply in 1 short sentence under 20 words, no markdown.\nContext: " + context.take(800) + "\nUser: " + message
             val body = JSONObject().put("contents", org.json.JSONArray().put(JSONObject().put("parts", org.json.JSONArray().put(JSONObject().put("text", pr)))))
             c.outputStream.use { it.write(body.toString().toByteArray()) }
             val txt = JSONObject(c.inputStream.bufferedReader().readText()).getJSONArray("candidates").getJSONObject(0).getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text").trim()
