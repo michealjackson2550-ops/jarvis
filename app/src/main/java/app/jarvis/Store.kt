@@ -42,7 +42,7 @@ class Config(ctx: Context) {
     val allowedPrefixes = strings("morningAllowedPackagePrefixes")
     val allowedUrls = strings("morningAllowedUrls").toSet()
     /** Empty means no bridge: Jarvis works on the phone alone, with the fixed commands. */
-    val bridgeUrl: String = j.optString("bridgeUrl")
+    val bridgeUrl: String = ctx.getSharedPreferences("jarvis_key", Context.MODE_PRIVATE).getString("url", null)?.takeIf { it.isNotBlank() } ?: j.optString("bridgeUrl")
 
     init { CURRENCY = j.optString("currency", "$") }
 }

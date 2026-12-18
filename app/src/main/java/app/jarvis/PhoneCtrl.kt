@@ -9,6 +9,9 @@ import android.provider.Settings
 
 object PhoneCtrl {
     fun run(ctx: Context, raw: String): String? {
+        val tr = raw.trim()
+        if (tr.startsWith("setkey ", true)) { val k = tr.substring(7).trim(); if (k.length < 10) return "Key looks too short."; ctx.getSharedPreferences("jarvis_key", Context.MODE_PRIVATE).edit().putString("url", "gemini:$k").apply(); return "Gemini key saved! Close and reopen Jarvis." }
+        if (tr.equals("clearkey", true)) { ctx.getSharedPreferences("jarvis_key", Context.MODE_PRIVATE).edit().remove("url").apply(); return "Gemini key cleared." }
         val t = raw.lowercase().trim()
         if (Regex("(torch|light|flash).*\\bon\\b|\\bon\\b.*(torch|light|flash)").containsMatchIn(t)) {
             return torch(ctx, true)
