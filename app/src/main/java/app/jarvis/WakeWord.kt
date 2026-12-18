@@ -128,7 +128,7 @@ class WakeWord(melModelFile: ByteArray, embedModelFile: ByteArray, netFile: Byte
         private const val OVERLAP = 480
         private const val MEL_BINS = 32
         private const val MEL_WINDOW = 76
-        private const val THRESHOLD = 0.9f
+        private const val THRESHOLD = 0.72f
         private const val CONSECUTIVE = 3
     }
 }

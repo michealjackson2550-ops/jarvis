@@ -62,8 +62,8 @@ class Bridge(private val base: String) {
             val c = URL("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + k).openConnection() as HttpURLConnection
             c.requestMethod = "POST"; c.doOutput = true; c.connectTimeout = 15000; c.readTimeout = 30000
             c.setRequestProperty("Content-Type", "application/json")
-            val pr = "You are Jarvis, a sharp phone assistant. Reply in 1 short sentence under 20 words, no markdown.\nContext: " + context.take(800) + "\nUser: " + message
-            val body = JSONObject().put("contents", org.json.JSONArray().put(JSONObject().put("parts", org.json.JSONArray().put(JSONObject().put("text", pr)))))
+            val pr = "You are Jarvis. Talk naturally like a real human friend with contractions and brief pauses (commas/ellipses). Keep replies to 1-2 short spoken sentences, no markdown.\nContext: " + context.take(800) + "\nUser: " + message
+            val body = JSONObject().put("contents", org.json.JSONArray().put(JSONObject().put("parts", org.json.JSONArray().put(JSONObject().put("text", pr))))).put("generationConfig", JSONObject().put("maxOutputTokens", 60).put("temperature", 0.4))
             c.outputStream.use { it.write(body.toString().toByteArray()) }
             val txt = JSONObject(c.inputStream.bufferedReader().readText()).getJSONArray("candidates").getJSONObject(0).getJSONObject("content").getJSONArray("parts").getJSONObject(0).getString("text").trim()
             return Reply("normal", txt, emptyList())
